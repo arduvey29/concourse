@@ -33,6 +33,7 @@ let zones = Object.keys(ZONE_ADJACENCY).map((id, index) => ({
 let simulationInterval = null;
 let spikeTarget = null;
 let spikeTicksRemaining = 0;
+const weatherSurges = new Map(); // zone_id -> { targetDensity, ticksRemaining }
 
 /**
  * Classify velocity based on how fast density is changing
@@ -48,6 +49,18 @@ function classifyVelocity(delta) {
  * Random walk a single zone's density with small realistic increments
  */
 function walkDensity(zone) {
+  // Weather surge holds zone near target density for a fixed number of ticks
+  if (weatherSurges.has(zone.id)) {
+    const surge = weatherSurges.get(zone.id);
+    const push = (Math.random() - 0.2) * 3; // biased upward
+    zone.density = Math.min(surge.targetDensity + 3, Math.max(surge.targetDensity - 4, zone.density + push));
+    zone.density = Math.round(zone.density * 10) / 10;
+    zone.velocity = 'high';
+    surge.ticksRemaining--;
+    if (surge.ticksRemaining <= 0) weatherSurges.delete(zone.id);
+    return;
+  }
+
   // Normal random walk: ±1 to ±4
   const delta = (Math.random() - 0.5) * 8; // range roughly -4 to +4
   let newDensity = zone.density + delta;
@@ -135,6 +148,22 @@ function triggerSurge(zoneId, density = 87) {
 }
 
 /**
+ * Trigger a weather-type crowd surge across multiple zones simultaneously.
+ * Holds each zone near the target density for ~20 seconds.
+ */
+function triggerWeather(zoneIds, density = 76, eventType = 'heavy_rain') {
+  zoneIds.forEach((zoneId) => {
+    const zone = zones.find((z) => z.id === zoneId);
+    if (zone) {
+      zone.density = density;
+      zone.velocity = 'high';
+      weatherSurges.set(zoneId, { targetDensity: density, ticksRemaining: 10 }); // 20s at 2s/tick
+    }
+  });
+  console.log(`[Simulator] Weather '${eventType}' on zones: ${zoneIds.join(', ')} at ${density}%`);
+}
+
+/**
  * Stop the simulation (for cleanup)
  */
 function stopSimulation() {
@@ -153,4 +182,4 @@ function getZones() {
   return zones.map(z => ({ ...z, adjacentZones: [...z.adjacentZones] }));
 }
 
-module.exports = { startSimulation, stopSimulation, getZones, triggerSurge };
+module.exports = { startSimulation, stopSimulation, getZones, triggerSurge, triggerWeather };

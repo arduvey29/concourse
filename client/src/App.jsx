@@ -5,6 +5,8 @@ import CircuitBreaker from './components/operator/CircuitBreaker';
 import IncidentFeed from './components/operator/IncidentFeed';
 import RunbookViewer from './components/operator/RunbookViewer';
 import CommandConsole from './components/operator/CommandConsole';
+import FanView from './components/fan/FanView';
+import PostMortemLog from './components/operator/PostMortemLog';
 
 async function postSurge() {
   await fetch('/api/surge', {
@@ -14,10 +16,19 @@ async function postSurge() {
   });
 }
 
+async function postWeatherAlert() {
+  await fetch('/api/weather-alert', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'heavy_rain', zones: ['GATE_3', 'GATE_4', 'GATE_5'] }),
+  });
+}
+
 export default function App() {
   const [isFanView, setIsFanView] = useState(false);
   const [surging, setSurging] = useState(false);
-  const { zones, incidents, circuitStates, latestPostmortem, agentLogs, connected } =
+  const [weathering, setWeathering] = useState(false);
+  const { zones, incidents, circuitStates, latestPostmortem, postmortems, runbookCount, agentLogs, escalationAlerts, connected } =
     useWebSocket();
 
   const totalCapacity = zones.length
@@ -36,6 +47,27 @@ export default function App() {
     setTimeout(() => setSurging(false), 2000);
   }, []);
 
+  const handleWeather = useCallback(async () => {
+    setWeathering(true);
+    await postWeatherAlert();
+    setTimeout(() => setWeathering(false), 2000);
+  }, []);
+
+  if (isFanView) {
+    return (
+      <>
+        <FanView zones={zones} circuitStates={circuitStates} incidents={incidents} />
+        <button
+          className="op-view-toggle"
+          onClick={() => setIsFanView(false)}
+          style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 200 }}
+        >
+          ← Operator View
+        </button>
+      </>
+    );
+  }
+
   return (
     <div className="op-shell">
       {/* ── Top Bar ── */}
@@ -49,12 +81,37 @@ export default function App() {
           >
             {surging ? '⚡ SURGING…' : '⚡ TRIGGER SURGE'}
           </button>
+          <button
+            className={`op-weather-btn ${weathering ? 'op-weather-btn--active' : ''}`}
+            onClick={handleWeather}
+            disabled={weathering}
+          >
+            {weathering ? '⛈ ALERTING…' : '⛈ WEATHER ALERT'}
+          </button>
           <span className="op-topbar__live">
             <span className="op-topbar__dot" />
             LIVE · IPL Match 47
           </span>
         </div>
       </header>
+
+      {/* ── Escalation Banner — appears when Escalation Agent fires ── */}
+      {escalationAlerts.length > 0 && (
+        <div className="op-escalation-banner">
+          <span className="op-escalation-banner__label">
+            ESCALATION · {escalationAlerts[0].zone_id}
+          </span>
+          <span className="op-escalation-banner__mode">
+            {escalationAlerts[0].crowd_control_mode}
+          </span>
+          <span className="op-escalation-banner__pa">
+            PA: "{escalationAlerts[0].pa_announcement}"
+          </span>
+          {escalationAlerts[0].emergency_services && (
+            <span className="op-escalation-banner__ems">EMS NOTIFIED</span>
+          )}
+        </div>
+      )}
 
       {/* ── Metric Cards ── */}
       <section className="op-metrics">
@@ -123,6 +180,16 @@ export default function App() {
           <div className="op-panel__title">Command Console</div>
           <div className="op-panel__content">
             <CommandConsole agentLogs={agentLogs} />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Post-Mortem Log (full-width, below console) ── */}
+      <section className="op-console-wrap">
+        <div className="op-panel">
+          <div className="op-panel__title">Post-Mortem Log / Knowledge Base</div>
+          <div className="op-panel__content">
+            <PostMortemLog postmortems={postmortems} runbookCount={runbookCount} />
           </div>
         </div>
       </section>

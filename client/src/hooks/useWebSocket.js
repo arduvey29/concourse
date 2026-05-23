@@ -15,7 +15,10 @@ export default function useWebSocket() {
   const [incidents, setIncidents] = useState([]);
   const [circuitStates, setCircuitStates] = useState({});
   const [latestPostmortem, setLatestPostmortem] = useState(null);
+  const [postmortems, setPostmortems] = useState([]);
+  const [runbookCount, setRunbookCount] = useState(5);
   const [agentLogs, setAgentLogs] = useState([]);
+  const [escalationAlerts, setEscalationAlerts] = useState([]);
 
   useEffect(() => {
     const socket = io(SOCKET_URL, {
@@ -53,11 +56,17 @@ export default function useWebSocket() {
     });
 
     socket.on('postmortem_complete', (data) => {
+      setPostmortems((prev) => [data, ...prev]);
       setLatestPostmortem(data);
+      setRunbookCount(data.runbook_count);
     });
 
     socket.on('agent_log', (data) => {
       setAgentLogs((prev) => [...prev, data].slice(-50));
+    });
+
+    socket.on('escalation_alert', (data) => {
+      setEscalationAlerts((prev) => [data, ...prev]);
     });
 
     return () => {
@@ -65,5 +74,5 @@ export default function useWebSocket() {
     };
   }, []);
 
-  return { zones, incidents, circuitStates, latestPostmortem, agentLogs, connected };
+  return { zones, incidents, circuitStates, latestPostmortem, postmortems, runbookCount, agentLogs, escalationAlerts, connected };
 }

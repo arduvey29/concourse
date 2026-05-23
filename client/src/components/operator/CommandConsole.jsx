@@ -4,7 +4,8 @@ export default function CommandConsole({ agentLogs }) {
   const bottomRef = useRef(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (agentLogs.length === 0) return;
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [agentLogs]);
 
   return (

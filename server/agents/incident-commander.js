@@ -10,6 +10,8 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const fs = require('fs');
 const path = require('path');
+const { writeIncident } = require('../lib/firestore');
+const { logIncident } = require('../lib/bigquery');
 
 const RUNBOOKS_PATH = path.join(__dirname, '../knowledge-base/runbooks.json');
 const INCIDENTS_PATH = path.join(__dirname, '../knowledge-base/past-incidents.json');
@@ -68,8 +70,9 @@ function scoreRunbooks(runbooks, zone, allZones) {
 }
 
 class IncidentCommander {
-  constructor(io) {
+  constructor(io, escalationAgent = null) {
     this.io = io;
+    this.escalationAgent = escalationAgent;
     this.activeZones = new Set();
     this.genAI = process.env.GEMINI_API_KEY
       ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
@@ -124,8 +127,7 @@ class IncidentCommander {
 
       this.io.emit('incident_response', event);
 
-      const incidents = loadIncidents();
-      incidents.push({
+      const incidentDoc = {
         incident_id: `INC_${Date.now()}`,
         zone_id,
         density_at_trigger: density,
@@ -134,8 +136,20 @@ class IncidentCommander {
         status: 'active',
         opened_at: new Date().toISOString(),
         closed_at: null,
-      });
+      };
+
+      const incidents = loadIncidents();
+      incidents.push(incidentDoc);
       saveIncidents(incidents);
+
+      // Persist to Firestore + BigQuery (non-blocking, graceful fallback)
+      writeIncident(incidentDoc);
+      logIncident(incidentDoc);
+
+      // Arm escalation agent — fires after 90s if zone is still OPEN
+      if (this.escalationAgent) {
+        this.escalationAgent.arm(zone, allZones, agentResponse);
+      }
     } catch (err) {
       console.error(`[AGENT] Error handling ${zone_id}:`, err.message);
     }
@@ -193,9 +207,11 @@ Respond with exactly this structure (valid JSON only, no markdown, no text outsi
     };
   }
 
-  /** Called when a zone resolves so the commander can accept new incidents for it */
   resolve(zone_id) {
     this.activeZones.delete(zone_id);
+    if (this.escalationAgent) {
+      this.escalationAgent.disarm(zone_id);
+    }
     this._log(`${zone_id} resolved — ready for new incidents`);
   }
 }
