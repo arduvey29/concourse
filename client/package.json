@@ -1,7 +1,7 @@
 {
-  "name": "stadiumops-client",
+  "name": "concourse-client",
   "version": "1.0.0",
-  "description": "StadiumOps — Operator & Fan dashboard",
+  "description": "Concourse — Operator & Fan dashboard",
   "type": "module",
   "scripts": {
     "dev": "vite",

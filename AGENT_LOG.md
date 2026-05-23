@@ -1,4 +1,4 @@
-# StadiumOps — AGENT_LOG
+# Concourse — AGENT_LOG
 
 ---
 
@@ -76,5 +76,43 @@
 
 ### Next Session
 - Prompt 3 — Incident Commander Agent (Gemini 1.5 Pro), IncidentFeed, RunbookViewer, CommandConsole
+
+---
+
+## Session 3 — Incident Commander Agent + UI
+**Date:** 2026-05-23
+**Status:** ✅ Complete
+
+### Built
+- **server/agents/incident-commander.js** — fires on circuit breaker OPEN; scores all 5 runbooks (exact type +10, keyword overlap +2 each); makes ONE Gemini 1.5 Pro call with system-instruction JSON-only constraint; parses response, falls back to top-scored runbook on any Gemini error or parse failure; emits `incident_response` Socket.io event; appends to `past-incidents.json`; deduplicates per-zone (won't double-fire for the same active zone); exposes `resolve(zone_id)` for cleanup on CLOSED transition
+- **server/index.js** *(modified)* — imports IncidentCommander; listens on circuit breaker `state_change` EventEmitter: fires `incidentCommander.handle()` on OPEN, calls `incidentCommander.resolve()` on CLOSED; imports `getZones()` from simulator to pass full zone context
+- **client/src/hooks/useWebSocket.js** *(modified)* — added `agent_log` listener (max 50 lines, oldest dropped); exports `agentLogs`
+- **client/src/components/operator/IncidentFeed.jsx** — scrollable list (max-height 300px); severity badge (HIGH=red, MEDIUM=amber, LOW=green); zone name, time-ago, human_message, runbook ID + estimated resolution; "All zones nominal" empty state
+- **client/src/components/operator/RunbookViewer.jsx** — shows active runbook steps; auto-advances active step indicator every 8s via setInterval; completed steps show green ✓, active step highlighted red, pending steps grayed; resets on new incident (keyed by zone_id + timestamp); shows escalate_if condition at bottom
+- **client/src/components/operator/CommandConsole.jsx** — monospace log stream; fades older lines by opacity; auto-scrolls to bottom on new entries; idle message when no logs; timestamps in HH:MM:SS format
+- **client/src/App.jsx** *(modified)* — imports and renders IncidentFeed (top-right), RunbookViewer (bottom-right), CommandConsole (full-width panel below 2×2 grid); passes `latestIncident` to RunbookViewer, `agentLogs` to CommandConsole
+- **client/src/App.css** *(modified)* — added styles for IncidentFeed (if-*), RunbookViewer (rb-*), CommandConsole (cc-*), console wrap panel
+
+### Rename: StadiumOps → Concourse
+- All references updated: package.json names, index.html title/meta, App.jsx topbar, server console banner, useWebSocket comment, App.css comment, AGENT_LOG header
+
+### Files Created
+- `server/agents/incident-commander.js`
+- `client/src/components/operator/IncidentFeed.jsx`
+- `client/src/components/operator/RunbookViewer.jsx`
+- `client/src/components/operator/CommandConsole.jsx`
+
+### Files Modified
+- `server/index.js` — IncidentCommander wiring + getZones import
+- `client/src/hooks/useWebSocket.js` — agent_log event + agentLogs state
+- `client/src/App.jsx` — all Session 3 components wired
+- `client/src/App.css` — Session 3 component styles
+- `server/package.json`, `client/package.json`, `client/index.html`, `server/index.js`, `client/src/App.jsx`, `client/src/App.css`, `client/src/hooks/useWebSocket.js`, `AGENT_LOG.md` — Concourse rename
+
+### Deviations from Spec
+- None
+
+### Next Session
+- Prompt 4 — Fan View (FanView.jsx, FanAlert.jsx) + Post-Mortem Agent
 
 ---

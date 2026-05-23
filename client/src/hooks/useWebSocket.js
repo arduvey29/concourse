@@ -4,7 +4,7 @@ import { io } from 'socket.io-client';
 const SOCKET_URL = 'http://localhost:3001';
 
 /**
- * useWebSocket — connects to StadiumOps backend via Socket.io
+ * useWebSocket — connects to Concourse backend via Socket.io
  * Listens for: zone_update, circuit_state, incident_response, postmortem_complete
  * Returns:   { zones, incidents, circuitStates, latestPostmortem, connected }
  */
@@ -15,6 +15,7 @@ export default function useWebSocket() {
   const [incidents, setIncidents] = useState([]);
   const [circuitStates, setCircuitStates] = useState({});
   const [latestPostmortem, setLatestPostmortem] = useState(null);
+  const [agentLogs, setAgentLogs] = useState([]);
 
   useEffect(() => {
     const socket = io(SOCKET_URL, {
@@ -55,10 +56,14 @@ export default function useWebSocket() {
       setLatestPostmortem(data);
     });
 
+    socket.on('agent_log', (data) => {
+      setAgentLogs((prev) => [...prev, data].slice(-50));
+    });
+
     return () => {
       socket.disconnect();
     };
   }, []);
 
-  return { zones, incidents, circuitStates, latestPostmortem, connected };
+  return { zones, incidents, circuitStates, latestPostmortem, agentLogs, connected };
 }

@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   StadiumOps — Design Tokens & Global Styles
+   Concourse — Design Tokens & Global Styles
    ═══════════════════════════════════════════════════════ */
 
 :root {
@@ -315,4 +315,236 @@ body {
 }
 .cb-badge--half-open .cb-badge__state {
   color: var(--op-warning);
+}
+
+/* ── Incident Feed ── */
+.if-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 300px;
+  padding-right: 4px;
+}
+
+.if-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--op-text-muted);
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+.if-empty__icon {
+  font-size: 24px;
+  color: var(--op-success);
+}
+
+.if-item {
+  background: var(--op-bg);
+  border: 1px solid var(--op-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.if-item__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.if-badge {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.if-badge--high   { background: rgba(239, 68, 68, 0.15); color: var(--op-danger); }
+.if-badge--medium { background: rgba(245, 158, 11, 0.15); color: var(--op-warning); }
+.if-badge--low    { background: rgba(16, 185, 129, 0.15); color: var(--op-success); }
+
+.if-item__zone {
+  font-size: 12px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--op-text-primary);
+  flex: 1;
+}
+
+.if-item__time {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--op-text-muted);
+}
+
+.if-item__message {
+  font-size: 12px;
+  color: var(--op-text-muted);
+  line-height: 1.4;
+}
+
+.if-item__runbook {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--op-text-muted);
+  opacity: 0.7;
+}
+
+/* ── Runbook Viewer ── */
+.rb-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--op-text-muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.rb-viewer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.rb-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rb-id {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--op-text-primary);
+}
+
+.rb-status {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--op-danger);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.rb-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rb-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--op-border);
+  background: var(--op-bg);
+  opacity: 0.4;
+  transition: all 0.3s ease;
+}
+
+.rb-step--active {
+  opacity: 1;
+  border-color: var(--op-danger);
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.rb-step--done {
+  opacity: 0.7;
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.04);
+}
+
+.rb-step__num {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--op-text-muted);
+  min-width: 16px;
+}
+
+.rb-step--active .rb-step__num { color: var(--op-danger); }
+.rb-step--done   .rb-step__num { color: var(--op-success); }
+
+.rb-step__text {
+  font-size: 11px;
+  color: var(--op-text-muted);
+  line-height: 1.4;
+}
+
+.rb-step--active .rb-step__text,
+.rb-step--done   .rb-step__text {
+  color: var(--op-text-primary);
+}
+
+.rb-escalate {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--op-warning);
+  padding: 6px 8px;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.04);
+}
+
+/* ── Command Console panel ── */
+.op-console-wrap {
+  padding: 0 24px 24px;
+}
+
+.op-panel--console {
+  min-height: 140px;
+  max-height: 180px;
+}
+
+.op-panel__content--scroll {
+  overflow-y: auto;
+}
+
+.cc-console {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.cc-idle {
+  color: var(--op-text-muted);
+  opacity: 0.5;
+}
+
+.cc-line {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  transition: opacity 0.3s ease;
+}
+
+.cc-line__ts {
+  color: var(--op-text-muted);
+  font-size: 10px;
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+.cc-line__text {
+  color: var(--op-success);
 }

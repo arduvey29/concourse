@@ -6,8 +6,9 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const helmet = require('helmet');
 
-const { startSimulation } = require('./simulation/crowd-simulator');
+const { startSimulation, getZones } = require('./simulation/crowd-simulator');
 const CircuitBreaker = require('./agents/circuit-breaker');
+const IncidentCommander = require('./agents/incident-commander');
 
 // --- Routes ---
 const healthRoute = require('./routes/health');
@@ -36,6 +37,20 @@ app.use(express.json());
 // --- Circuit Breaker ---
 const circuitBreaker = new CircuitBreaker(io);
 circuitStatesRoute.setCircuitBreaker(circuitBreaker);
+
+// --- Incident Commander ---
+const incidentCommander = new IncidentCommander(io);
+
+// Fire incident commander when a zone trips OPEN; resolve when it closes
+circuitBreaker.on('state_change', ({ zone_id, state }) => {
+  if (state === 'OPEN') {
+    const zone = getZones().find((z) => z.id === zone_id);
+    if (zone) incidentCommander.handle(zone, getZones());
+  }
+  if (state === 'CLOSED') {
+    incidentCommander.resolve(zone_id);
+  }
+});
 
 // --- Mount routes ---
 app.use('/health', healthRoute);
@@ -71,7 +86,7 @@ const PORT = process.env.PORT || 3001;
 
 server.listen(PORT, () => {
   console.log(`\n  ╔═══════════════════════════════════════╗`);
-  console.log(`  ║   StadiumOps Server — Port ${PORT}       ║`);
+  console.log(`  ║   Concourse Server — Port ${PORT}          ║`);
   console.log(`  ╚═══════════════════════════════════════╝\n`);
 
   // Auto-spawn crowd simulator; pass zones to circuit breaker on every tick

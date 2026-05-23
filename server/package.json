@@ -1,7 +1,7 @@
 {
-  "name": "stadiumops-server",
+  "name": "concourse-server",
   "version": "1.0.0",
-  "description": "StadiumOps — Autonomous stadium crowd incident response system",
+  "description": "Concourse — Autonomous stadium crowd incident response system",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
