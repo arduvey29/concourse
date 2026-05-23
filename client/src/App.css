@@ -1,0 +1,318 @@
+/* ═══════════════════════════════════════════════════════
+   StadiumOps — Design Tokens & Global Styles
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Operator View (dark SRE dashboard) ── */
+  --op-bg: #0f1117;
+  --op-surface: #1a1d27;
+  --op-border: #2a2d3a;
+  --op-text-primary: #e2e8f0;
+  --op-text-muted: #64748b;
+  --op-danger: #ef4444;
+  --op-warning: #f59e0b;
+  --op-success: #10b981;
+
+  /* ── Fan View (light, mobile-first) ── */
+  --fan-bg: #ffffff;
+  --fan-surface: #f8fafc;
+  --fan-border: #e2e8f0;
+  --fan-text-primary: #1e293b;
+  --fan-text-muted: #94a3b8;
+  --fan-alert: #f97316;
+  --fan-cta: #2563eb;
+
+  /* ── Typography ── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--op-bg);
+  color: var(--op-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Operator Shell ── */
+.op-shell {
+  min-height: 100vh;
+  background: var(--op-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Top Bar ── */
+.op-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--op-border);
+  background: var(--op-surface);
+}
+
+.op-topbar__title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--op-text-primary);
+}
+
+.op-topbar__live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--op-text-muted);
+  font-family: var(--font-mono);
+}
+
+.op-topbar__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--op-danger);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+/* ── Metric Cards Row ── */
+.op-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.op-metric-card {
+  background: var(--op-surface);
+  border: 1px solid var(--op-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.op-metric-card:hover {
+  border-color: #3a3d4a;
+}
+
+.op-metric-card__label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--op-text-muted);
+}
+
+.op-metric-card__value {
+  font-size: 28px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  letter-spacing: -0.02em;
+}
+
+.op-metric-card__value--success { color: var(--op-success); }
+.op-metric-card__value--danger  { color: var(--op-danger); }
+.op-metric-card__value--warning { color: var(--op-warning); }
+.op-metric-card__value--muted   { color: var(--op-text-muted); }
+
+/* ── Main Grid (placeholders) ── */
+.op-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+  padding: 0 24px 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+.op-panel {
+  background: var(--op-surface);
+  border: 1px solid var(--op-border);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+}
+
+.op-panel__title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--op-text-muted);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--op-border);
+}
+
+.op-panel__placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--op-text-muted);
+  font-size: 13px;
+  font-family: var(--font-mono);
+  opacity: 0.5;
+}
+
+/* ── View Toggle ── */
+.op-view-toggle {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 10px 20px;
+  border: 1px solid var(--op-border);
+  border-radius: 8px;
+  background: var(--op-surface);
+  color: var(--op-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 100;
+}
+
+.op-view-toggle:hover {
+  background: #252836;
+  color: var(--op-text-primary);
+  border-color: #3a3d4a;
+}
+
+/* ── Top-bar right cluster ── */
+.op-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ── TRIGGER SURGE button ── */
+.op-surge-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--op-danger);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--op-danger);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.op-surge-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.op-surge-btn--active,
+.op-surge-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Panel content area (flex 1 to fill panel) ── */
+.op-panel__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.op-panel--heatmap .op-panel__content {
+  padding: 0;
+}
+
+/* ── Circuit Breaker badge grid ── */
+.cb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.cb-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--op-border);
+  background: var(--op-bg);
+  transition: border-color 0.2s ease;
+}
+
+.cb-badge__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cb-badge__name {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--op-text-primary);
+  letter-spacing: 0.04em;
+}
+
+.cb-badge__state {
+  font-size: 8px;
+  font-family: var(--font-mono);
+  color: var(--op-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── Circuit breaker states ── */
+.cb-badge--closed .cb-badge__dot {
+  background: var(--op-success);
+  box-shadow: 0 0 4px rgba(16, 185, 129, 0.4);
+}
+
+.cb-badge--open {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+.cb-badge--open .cb-badge__dot {
+  background: var(--op-danger);
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+.cb-badge--open .cb-badge__state {
+  color: var(--op-danger);
+}
+
+.cb-badge--half-open {
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.cb-badge--half-open .cb-badge__dot {
+  background: var(--op-warning);
+  box-shadow: 0 0 4px rgba(245, 158, 11, 0.4);
+}
+.cb-badge--half-open .cb-badge__state {
+  color: var(--op-warning);
+}

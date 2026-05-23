@@ -1,0 +1,73 @@
+[
+  {
+    "id": "RB001",
+    "type": "gate_overflow",
+    "trigger": "single_zone_density > 80%",
+    "source": "FIFA Crowd Safety Guidelines 2023",
+    "steps": [
+      "Open nearest auxiliary gate immediately",
+      "Push fan reroute notification to affected zone",
+      "Alert nearest security cluster",
+      "Monitor density every 90 seconds"
+    ],
+    "avg_resolution_minutes": 7,
+    "success_rate": 0.89
+  },
+  {
+    "id": "RB002",
+    "type": "cascade_overflow",
+    "trigger": "two_adjacent_zones > 70%",
+    "source": "Hillsborough Independent Panel Report 1989",
+    "steps": [
+      "Halt all inflow to both zones immediately",
+      "Open all available auxiliary exits",
+      "Deploy security to both zones",
+      "Activate PA system announcement",
+      "Contact emergency services on standby"
+    ],
+    "avg_resolution_minutes": 15,
+    "success_rate": 0.76
+  },
+  {
+    "id": "RB003",
+    "type": "post_match_surge",
+    "trigger": "match_end_flag + density_spike > 75%",
+    "source": "NDMA Mass Gathering Guidelines India 2019",
+    "steps": [
+      "Open all exit gates simultaneously",
+      "Begin phased exit by stand section",
+      "Hold concourse entry for 10 minutes",
+      "Route traffic through auxiliary parking exits"
+    ],
+    "avg_resolution_minutes": 20,
+    "success_rate": 0.91
+  },
+  {
+    "id": "RB004",
+    "type": "weather_surge",
+    "trigger": "sudden_crowd_movement + weather_event",
+    "source": "UK Sports Grounds Safety Authority",
+    "steps": [
+      "Open covered concourse areas immediately",
+      "Halt field-facing gate entry",
+      "Push shelter location notifications to fans",
+      "Monitor for secondary bottlenecks"
+    ],
+    "avg_resolution_minutes": 12,
+    "success_rate": 0.84
+  },
+  {
+    "id": "RB005",
+    "type": "medical_emergency_crowd",
+    "trigger": "crowd_halt + density_spike",
+    "source": "St John Ambulance Event Safety Protocol",
+    "steps": [
+      "Create 10m clearance corridor immediately",
+      "Alert medical team with zone coordinates",
+      "Divert crowd flow away from zone",
+      "Hold all movement in adjacent zones"
+    ],
+    "avg_resolution_minutes": 8,
+    "success_rate": 0.95
+  }
+]
